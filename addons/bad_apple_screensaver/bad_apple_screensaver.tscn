@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://dimib8h1kovxc"]
+
+[ext_resource type="Script" uid="uid://1e6ki1iqj6lp" path="res://addons/bad_apple_screensaver/bad_apple_screensaver.gd" id="1_0hhay"]
+[ext_resource type="AudioStream" uid="uid://cjci45vox77u2" path="res://addons/bad_apple_screensaver/assets/bad_apple.ogg" id="2_4yrl6"]
+
+[sub_resource type="Shader" id="Shader_x1g6j"]
+code = "shader_type canvas_item;
+
+uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
+uniform float blur_amount : hint_range(0.0, 5.0) = 2.5; // 模糊程度
+uniform vec4 tint_color : source_color = vec4(0.0, 0.0, 0.0, 0.2); // 压暗色调
+
+void fragment() {
+    // 利用 mipmap 级别实现低消耗的硬件级高斯模糊
+    vec4 bg = textureLod(screen_texture, SCREEN_UV, blur_amount);
+    COLOR = mix(bg, tint_color, tint_color.a);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tpj41"]
+shader = SubResource("Shader_x1g6j")
+shader_parameter/blur_amount = 2.5
+shader_parameter/tint_color = Color(0, 0, 0, 0.2)
+
+[sub_resource type="Shader" id="Shader_w4ora"]
+code = "shader_type canvas_item;
+
+uniform bool invert = false;
+
+void fragment() {
+    vec4 c = texture(TEXTURE, UV);
+    // 计算亮度（黑=0，白=1）
+    float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+    
+    if (invert) {
+        lum = 1.0 - lum;
+    }
+    
+    // 黑透白不透：用亮度值作为 Alpha
+    COLOR = vec4(vec3(lum), lum);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4yrl6"]
+shader = SubResource("Shader_w4ora")
+shader_parameter/invert = false
+
+[sub_resource type="VideoStreamTheora" id="VideoStreamTheora_4qrvc"]
+file = "res://addons/bad_apple_screensaver/assets/bad_apple.ogv"
+
+[node name="BadAppleScreensaver" type="CanvasLayer" unique_id=1363386868]
+process_mode = 3
+layer = 128
+script = ExtResource("1_0hhay")
+idle_timeout = 1800.0
+debug_show_immediately = true
+
+[node name="Root" type="Control" parent="." unique_id=1713021118]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="Root" unique_id=551045767]
+position = Vector2(960, 540)
+scale = Vector2(9.6, 5.3999996)
+copy_mode = 2
+
+[node name="FrostedGlass" type="ColorRect" parent="Root" unique_id=56483705]
+material = SubResource("ShaderMaterial_tpj41")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0)
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="Root" unique_id=217712008]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+ratio = 1.3333
+
+[node name="Video" type="VideoStreamPlayer" parent="Root/AspectRatioContainer" unique_id=435257750]
+material = SubResource("ShaderMaterial_4yrl6")
+layout_mode = 2
+stream = SubResource("VideoStreamTheora_4qrvc")
+volume_db = -24.999996
+expand = true
+
+[node name="TextDisplay" type="Control" parent="Root/AspectRatioContainer" unique_id=1673637129]
+layout_mode = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1675580382]
+stream = ExtResource("2_4yrl6")

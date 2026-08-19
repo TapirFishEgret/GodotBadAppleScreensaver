@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://h65vt1lvj8p6"]
+
+[ext_resource type="PackedScene" uid="uid://dimib8h1kovxc" path="res://addons/bad_apple_screensaver/bad_apple_screensaver.tscn" id="1_ig7tw"]
+
+[node name="Node" type="Node" unique_id=1029042705]
+
+[node name="BadAppleScreensaver" parent="." unique_id=1363386868 instance=ExtResource("1_ig7tw")]
