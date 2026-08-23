@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://4yv0ftuw23ki"]
+
+[ext_resource type="Script" uid="uid://6f5wrbber5eg" path="res://addons/bad_apple_screensaver/particle_mode.gd" id="1_ofwyn"]
+
+[node name="ParticleMode" type="Node2D" unique_id=1238472201]
+script = ExtResource("1_ofwyn")
+data_path = "res://addons/bad_apple_screensaver/assets/bad_apple_text.bin"

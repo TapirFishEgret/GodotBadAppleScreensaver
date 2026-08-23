@@ -11,7 +11,8 @@ extends CanvasLayer
 # 模式
 enum Mode {
 	IMAGE,
-	TEXT
+	TEXT,
+	PARTICLE,
 }
 
 
@@ -37,6 +38,7 @@ enum Mode {
 @onready var _video: VideoStreamPlayer = $Root/AspectRatioContainer/Video
 @onready var _text_display: Control = $Root/AspectRatioContainer/TextDisplay
 @onready var _audio: AudioStreamPlayer = $AudioStreamPlayer
+@onready var _particle: Node2D = $Root/ParticleLayer
 
 
 # 内置属性
@@ -90,6 +92,8 @@ func _process(delta: float) -> void:
 			hide_screensaver()
 		elif mode == Mode.TEXT:
 			_advance_text_frame()
+		elif mode == Mode.PARTICLE:
+			_advance_particle_frame()
 
 
 # 检测输入以关闭屏保
@@ -122,6 +126,7 @@ func init_screensaver():
 	
 	# 加载一次文本数据并应用模式与反转
 	_load_text_data()
+	_particle.configure(_txt_data, _txt_cols, _txt_rows, _fps)
 	_apply_mode()
 	_apply_invert()
 	
@@ -147,6 +152,8 @@ func show_screensaver() -> void:
 		_video.play()
 	else:
 		_audio.play()
+	if mode == Mode.PARTICLE:
+		_particle.screensaver_start()
 
 	_fade_to(1.0)
 func hide_screensaver() -> void:
@@ -161,6 +168,7 @@ func hide_screensaver() -> void:
 func _finish_hide() -> void:
 	_video.stop()
 	_audio.stop()
+	_particle.screensaver_stop()
 	visible = false
 	Input.mouse_mode = _prev_mouse_mode
 
@@ -179,6 +187,7 @@ func _fade_to(target: float, on_complete: Callable = Callable()) -> void:
 func _apply_mode() -> void:
 	_video.visible = (mode == Mode.IMAGE)
 	_text_display.visible = (mode == Mode.TEXT)
+	_particle.visible = (mode == Mode.PARTICLE)
 	_update_text_metrics()
 
 
@@ -189,6 +198,7 @@ func _apply_invert() -> void:
 	if _is_showing and mode == Mode.TEXT and _last_frame != -1:
 		_decode_text_frame(_last_frame)
 		_text_display.queue_redraw()
+		_particle.set_invert(invert)
 
 
 # 字符画数据读取
@@ -219,6 +229,18 @@ func _advance_text_frame() -> void:
 	_last_frame = frame
 	_decode_text_frame(frame)
 	_text_display.queue_redraw()
+
+
+# 粒子模式帧推进：与文字模式同源，由音频播放位置换算帧号
+func _advance_particle_frame() -> void:
+	if not is_instance_valid(_particle) or _txt_data.is_empty() or not _audio.playing:
+		return
+	var pos := _audio.get_playback_position()
+	var frame := int(pos * float(_fps)) % (_txt_data.size() / _txt_bytes_per_frame)
+	if frame == _last_frame:
+		return
+	_last_frame = frame
+	_particle.on_frame(frame)
 
 
 # 字符画数据转换

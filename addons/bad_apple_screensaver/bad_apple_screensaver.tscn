@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://1e6ki1iqj6lp" path="res://addons/bad_apple_screensaver/bad_apple_screensaver.gd" id="1_0hhay"]
 [ext_resource type="AudioStream" uid="uid://cjci45vox77u2" path="res://addons/bad_apple_screensaver/assets/bad_apple.ogg" id="2_4yrl6"]
+[ext_resource type="PackedScene" uid="uid://4yv0ftuw23ki" path="res://addons/bad_apple_screensaver/particle_mode.tscn" id="2_w4ora"]
 
 [sub_resource type="Shader" id="Shader_x1g6j"]
 code = "shader_type canvas_item;
@@ -50,6 +51,7 @@ file = "res://addons/bad_apple_screensaver/assets/bad_apple.ogv"
 process_mode = 3
 layer = 128
 script = ExtResource("1_0hhay")
+mode = 2
 idle_timeout = 1800.0
 debug_show_immediately = true
 
@@ -94,6 +96,8 @@ expand = true
 
 [node name="TextDisplay" type="Control" parent="Root/AspectRatioContainer" unique_id=1673637129]
 layout_mode = 2
+
+[node name="ParticleLayer" parent="Root" unique_id=1238472201 instance=ExtResource("2_w4ora")]
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1675580382]
 stream = ExtResource("2_4yrl6")
